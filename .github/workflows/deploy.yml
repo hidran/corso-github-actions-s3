@@ -1,0 +1,37 @@
+name: Deploy su S3
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Build Angular
+        run: |
+          npm ci
+          npm run build
+
+      - name: Credenziali AWS con OIDC
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-central-1
+
+      - name: Deploy su S3
+        run: >
+          aws s3 sync dist/corso-github-actions-s3/browser/
+          s3://${{ vars.S3_BUCKET }} --delete

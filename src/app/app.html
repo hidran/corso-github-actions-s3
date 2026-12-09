@@ -1,0 +1,9 @@
+<header>
+  <h1>Corso AWS: deploy con GitHub Actions</h1>
+  <span class="versione">{{ versione() }}</span>
+</header>
+<ul>
+  @for (lezione of lezioni(); track lezione) {
+    <li>{{ lezione }}</li>
+  }
+</ul>
